@@ -1,0 +1,28 @@
+spec_version: "2.1"
+app_id: com.fndevviewer.hardwaretree
+version: 1.0.4
+support_arch:
+  - amd64
+  - arm64
+supports:
+  - pc
+start_cmd: bin/hardware-tree-viewer --port=21083
+port: 21083
+proxy_path: api
+open_type: inner
+tag_types:
+  - utility
+  - system
+depend_fw_version: 1.13.0.0000
+only_admin: true
+support_migration: true
+allow_add_access_path: false
+i18n:
+  en-US:
+    name: Hardware Tree Viewer
+    description: Read-only USB and PCI/PCIe topology, driver, identifier, and link viewer.
+    author: Hardware Tree Viewer contributors
+  zh-CN:
+    name: 硬件树查看器
+    description: 以树状拓扑只读查看 USB 与 PCI/PCIe 硬件、内核驱动、设备标识和链路信息。
+    author: 硬件树查看器贡献者

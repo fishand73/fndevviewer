@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.fpk
+*.fpk.sha256
+*.upk
+*.upk.sha256
+dist/*
+!dist/.gitkeep
+ugreen/build_dir/
+ugreen/build_cache/
+ugreen/rootfs_amd64/bin/
+ugreen/rootfs_arm64/bin/
+ugreen/rootfs_common/www/
+tools/go/
+tools/go*.zip

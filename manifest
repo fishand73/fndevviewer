@@ -1,0 +1,15 @@
+appname=fndevviewer
+version=1.0.4
+display_name=硬件树查看器
+desc=以树状拓扑查看飞牛设备上的 USB 与 PCI/PCIe 硬件、内核驱动和链路信息。
+source=thirdparty
+platform=all
+maintainer=FN Device Viewer contributors
+os_min_version=1.1.3100
+ctl_stop=true
+checkport=false
+desktop_uidir=ui
+desktop_applaunchname=fndevviewer.main
+disable_authorization_path=true
+install_dep_apps=python312
+changelog=将应用显示名称统一调整为“硬件树查看器”。

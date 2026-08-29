@@ -1,0 +1,17 @@
+{
+  ".url": {
+    "fndevviewer.main": {
+      "title": "硬件树查看器",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "",
+      "gatewayPrefix": "/app/fndevviewer",
+      "gatewaySocket": "device-viewer.sock",
+      "url": "/app/fndevviewer",
+      "allUsers": false,
+      "control": {
+        "accessPerm": "readonly"
+      }
+    }
+  }
+}

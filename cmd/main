@@ -1,0 +1,122 @@
+#!/bin/bash
+
+set -u
+umask 027
+
+APP_DIR="${TRIM_APPDEST:-/var/apps/fndevviewer/target}"
+DATA_DIR="${TRIM_PKGVAR:-/var/apps/fndevviewer/var}"
+PID_FILE="${DATA_DIR}/server.pid"
+LOG_FILE="${DATA_DIR}/server.log"
+SOCKET_FILE="${APP_DIR}/device-viewer.sock"
+SERVER_SCRIPT="${APP_DIR}/server/server.py"
+PYTHON_BIN="/var/apps/python312/target/bin/python3"
+
+write_error() {
+  message="$1"
+  if [ -n "${TRIM_TEMP_LOGFILE:-}" ]; then
+    echo "$message" > "$TRIM_TEMP_LOGFILE"
+  else
+    echo "$message" >&2
+  fi
+}
+
+find_python() {
+  if [ -x "$PYTHON_BIN" ]; then
+    return 0
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    PYTHON_BIN="$(command -v python3)"
+    return 0
+  fi
+  return 1
+}
+
+is_running() {
+  [ -f "$PID_FILE" ] || return 1
+  pid="$(head -n 1 "$PID_FILE" 2>/dev/null | tr -d '[:space:]')"
+  case "$pid" in
+    ''|*[!0-9]*) return 1 ;;
+  esac
+  kill -0 "$pid" 2>/dev/null || return 1
+  [ -r "/proc/$pid/cmdline" ] || return 1
+  cmdline="$(tr '\000' ' ' < "/proc/$pid/cmdline" 2>/dev/null)"
+  case "$cmdline" in
+    *"$SERVER_SCRIPT"*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+start_service() {
+  if is_running; then
+    return 0
+  fi
+  rm -f "$PID_FILE" "$SOCKET_FILE"
+  mkdir -p "$DATA_DIR"
+  if [ ! -f "$SERVER_SCRIPT" ]; then
+    write_error "应用服务文件缺失，请重新安装 USB/PCIe 硬件树。"
+    return 1
+  fi
+  if ! find_python; then
+    write_error "Python 3.12 运行时不可用，请确认依赖应用 python312 已安装并启动。"
+    return 1
+  fi
+
+  FNDV_SOCKET="$SOCKET_FILE" FNDV_WEB_ROOT="$APP_DIR/web" \
+    nohup "$PYTHON_BIN" "$SERVER_SCRIPT" --socket "$SOCKET_FILE" --web-root "$APP_DIR/web" \
+    </dev/null >>"$LOG_FILE" 2>&1 &
+  pid=$!
+  echo "$pid" > "$PID_FILE"
+
+  attempts=0
+  while [ "$attempts" -lt 40 ]; do
+    if is_running && [ -S "$SOCKET_FILE" ]; then
+      return 0
+    fi
+    attempts=$((attempts + 1))
+    sleep 0.1
+  done
+  write_error "硬件树服务启动失败，请查看 ${LOG_FILE}。"
+  stop_service >/dev/null 2>&1 || true
+  return 1
+}
+
+stop_service() {
+  if ! is_running; then
+    rm -f "$PID_FILE" "$SOCKET_FILE"
+    return 0
+  fi
+  pid="$(head -n 1 "$PID_FILE" | tr -d '[:space:]')"
+  kill "$pid" 2>/dev/null || true
+  attempts=0
+  while kill -0 "$pid" 2>/dev/null && [ "$attempts" -lt 30 ]; do
+    attempts=$((attempts + 1))
+    sleep 0.1
+  done
+  if kill -0 "$pid" 2>/dev/null; then
+    kill -9 "$pid" 2>/dev/null || true
+  fi
+  rm -f "$PID_FILE" "$SOCKET_FILE"
+  return 0
+}
+
+case "${1:-}" in
+  start)
+    start_service
+    ;;
+  stop)
+    stop_service
+    ;;
+  status)
+    if is_running && [ -S "$SOCKET_FILE" ]; then
+      exit 0
+    fi
+    exit 3
+    ;;
+  restart)
+    stop_service && start_service
+    ;;
+  *)
+    write_error "不支持的操作：${1:-<empty>}"
+    exit 1
+    ;;
+esac

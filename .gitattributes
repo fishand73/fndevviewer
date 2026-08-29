@@ -1,0 +1,20 @@
+* text=auto
+
+# fnOS executes these files directly; they must keep Unix line endings.
+cmd/* text eol=lf
+config/* text eol=lf
+manifest text eol=lf
+app/ui/config text eol=lf
+
+*.py text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.go text eol=lf
+*.mod text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.ps1 text eol=crlf
+
+*.png binary
+*.exe binary

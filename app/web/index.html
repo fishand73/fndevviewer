@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>硬件树查看器</title>
+    <link rel="stylesheet" href="/app/fndevviewer/styles.css?v=1.0.4" />
+  </head>
+  <body>
+    <div class="ambient ambient-a"></div>
+    <div class="ambient ambient-b"></div>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div>
+            <p class="eyebrow">FN DEVICE VIEWER</p>
+            <h1>硬件树查看器</h1>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="live-status" id="liveStatus"><i></i><span>正在读取</span></div>
+          <button class="icon-button" id="exportButton" type="button" title="导出当前快照" aria-label="导出当前快照">
+            <span class="button-icon">⇩</span>
+          </button>
+          <button class="primary-button" id="refreshButton" type="button">
+            <span class="button-icon">↻</span><span>刷新硬件</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="system-strip" aria-label="系统摘要">
+        <div class="system-main">
+          <span class="system-icon">⌁</span>
+          <div>
+            <strong id="hostname">—</strong>
+            <span id="systemMeta">正在连接 fnOS…</span>
+          </div>
+        </div>
+        <div class="metrics" id="metrics">
+          <div class="metric"><span>USB 设备</span><strong id="usbCount">—</strong></div>
+          <div class="metric"><span>PCI 设备</span><strong id="pciCount">—</strong></div>
+          <div class="metric"><span>内核驱动</span><strong id="driverCount">—</strong></div>
+          <div class="metric"><span>扫描时间</span><strong id="scanTime">—</strong></div>
+        </div>
+      </section>
+
+      <div class="warning-stack" id="warnings" aria-live="polite"></div>
+
+      <section class="workspace">
+        <div class="tree-panel">
+          <div class="panel-toolbar">
+            <div class="tabs" role="tablist" aria-label="硬件总线">
+              <button class="tab active" id="usbTab" type="button" role="tab" aria-selected="true" data-mode="usb">
+                <span class="tab-symbol usb-symbol">⌯</span>USB <b id="usbBadge">0</b>
+              </button>
+              <button class="tab" id="pciTab" type="button" role="tab" aria-selected="false" data-mode="pci">
+                <span class="tab-symbol pci-symbol">▦</span>PCI / PCIe <b id="pciBadge">0</b>
+              </button>
+            </div>
+            <div class="view-actions">
+              <button class="text-button" id="expandButton" type="button">全部展开</button>
+              <i></i>
+              <button class="text-button" id="collapseButton" type="button">全部收起</button>
+            </div>
+          </div>
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input id="searchInput" type="search" placeholder="搜索名称、位置、ID 或驱动…" autocomplete="off" />
+            <kbd>/</kbd>
+          </div>
+          <div class="tree-heading">
+            <span id="treeTitle">USB 拓扑</span>
+            <span id="visibleCount">0 个节点</span>
+          </div>
+          <div class="tree-scroll" id="treeScroll">
+            <div class="loading-state" id="loadingState">
+              <div class="spinner"></div>
+              <p>正在遍历系统硬件总线</p>
+              <span>读取 /sys/bus/usb 与 /sys/bus/pci</span>
+            </div>
+            <ul class="device-tree" id="deviceTree" role="tree" aria-label="硬件树"></ul>
+          </div>
+        </div>
+
+        <aside class="detail-panel" id="detailPanel">
+          <div class="empty-detail" id="emptyDetail">
+            <div class="empty-illustration" aria-hidden="true">
+              <span class="trace trace-a"></span>
+              <span class="trace trace-b"></span>
+              <span class="chip">i</span>
+            </div>
+            <h2>选择一个硬件节点</h2>
+            <p>点击左侧设备，查看标识符、链路、驱动程序与接口等完整信息。</p>
+          </div>
+          <div class="detail-content hidden" id="detailContent">
+            <div class="detail-header">
+              <div class="device-avatar" id="detailAvatar">⌁</div>
+              <div class="detail-title">
+                <span id="detailKind">设备</span>
+                <h2 id="detailName">—</h2>
+                <p id="detailSubtitle">—</p>
+              </div>
+              <button class="icon-button small" id="copyButton" type="button" title="复制设备信息" aria-label="复制设备信息">⧉</button>
+            </div>
+            <div class="detail-badges" id="detailBadges"></div>
+            <div class="detail-sections" id="detailSections"></div>
+          </div>
+        </aside>
+      </section>
+
+      <footer>
+        <span>只读访问 Linux sysfs · 不修改硬件配置</span>
+        <span id="footerVersion">FN Device Viewer 1.0.4</span>
+      </footer>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/app/fndevviewer/app.js?v=1.0.4" defer></script>
+  </body>
+</html>
